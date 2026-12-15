@@ -1,0 +1,15 @@
+/* AI ACADEMY - auth.css (loads after main.css) */
+.auth{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:40px 0;background:radial-gradient(50% 50% at 80% 0%,rgba(124,92,255,.2),transparent),radial-gradient(50% 50% at 10% 30%,rgba(36,71,214,.18),transparent)}
+.box{width:min(420px,92%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 26px}
+.box h1{font-size:1.6rem;margin-bottom:6px}
+.box .note{color:var(--mute);font-size:.92rem;margin-bottom:18px}
+label{display:block;font-size:.9rem;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+input:focus{border-color:var(--violet);outline:none}
+.box .btn{width:100%;margin-top:22px}
+.box .btn:disabled{opacity:.6;cursor:wait}
+.links{display:flex;flex-direction:column;gap:8px;margin-top:18px;font-size:.92rem;color:var(--mute)}
+.links a{color:var(--violet);font-weight:600}
+#toasts{position:fixed;inset-inline:0;bottom:20px;display:grid;gap:8px;justify-items:center;z-index:50;padding:0 4%;pointer-events:none}
+.toast{max-width:420px;padding:12px 18px;border-radius:12px;font-size:.93rem;color:#fff;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.toast.ok{background:#1f7a4d}.toast.err{background:#b3261e}
