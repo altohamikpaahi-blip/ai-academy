@@ -1,0 +1,18 @@
+/* AI ACADEMY - content pages (loads after main.css) */
+.pg{padding:40px 0 70px;min-height:70vh}
+.crumb{display:inline-block;color:var(--violet);font-weight:600;margin-bottom:14px}
+.note{color:var(--mute);font-size:.9rem}
+.pathbox{margin-bottom:22px}.pathbox .grid{margin-top:14px}
+.mod{margin-bottom:14px}.mod ol{padding-inline-start:22px;margin-top:8px}.mod li{padding:6px 0}.mod a{font-weight:600}.mod small{color:var(--mute)}
+.prose{margin:22px 0;font-size:1.03rem}
+.prose h2{margin:28px 0 10px;font-size:1.35rem}.prose p,.prose ul,.prose ol{margin:10px 0}.prose ul,.prose ol{padding-inline-start:24px}
+.prose pre{direction:ltr;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.prose code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.prose :not(pre)>code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.prose table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}
+.prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:start}
+.prose a{color:var(--violet);text-decoration:underline}
+.video{position:relative;aspect-ratio:16/9;margin:18px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pn{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:34px}
+.pn .btn{flex:1 1 240px;text-align:center}
