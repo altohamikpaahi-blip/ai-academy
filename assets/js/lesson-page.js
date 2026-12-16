@@ -3,9 +3,8 @@
   const A = window.App, h = A && A.h;
   const ord = (a, b) => a.sort_order - b.sort_order;
   function markdown(src) {
-    if (!window.marked || !window.DOMPurify) return h("pre", {}, src);
     const box = h("div", { class: "prose" });
-    box.innerHTML = DOMPurify.sanitize(marked.parse(src));
+    box.innerHTML = A.md(src);
     return box;
   }
   async function load() {
