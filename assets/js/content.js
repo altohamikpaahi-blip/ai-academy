@@ -10,8 +10,44 @@
       res: "Further resources", back: "Back to course", paths: "Paths", open: "Open course", watch: "Open video",
       lvl: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", expert: "Expert" } }
   };
+
+  /* Built-in safe Markdown renderer: everything is escaped, only a small whitelist of tags is produced. */
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function inline(s) {
+    const codes = [];
+    s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+    s = esc(s);
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (m, t, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + "</a>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+    return s.replace(/\u0000(\d+)\u0000/g, (m, i) => "<code>" + esc(codes[i]) + "</code>");
+  }
+  function md(src) {
+    const det = [];
+    src = String(src || "").replace(/\r/g, "").replace(/<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g, (m, a, b) => {
+      det.push("<details><summary>" + inline(a.trim()) + "</summary><p>" + inline(b.trim()) + "</p></details>"); return "\u0001" + (det.length - 1) + "\u0001"; });
+    const L = src.split("\n"), out = [], LI = /^\s*([-*]|\d+\.)\s+/; let i = 0;
+    const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+    const isTbl = (l, n) => /\|/.test(l) && n != null && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(n);
+    while (i < L.length) {
+      const l = L[i]; let m;
+      if (/^```/.test(l)) { const lang = l.slice(3).trim().replace(/[^\w-]/g, ""), buf = []; i++; while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]); i++;
+        out.push("<pre><code" + (lang ? ' class="language-' + lang + '"' : "") + ">" + esc(buf.join("\n")) + "</code></pre>"); continue; }
+      if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); i++; continue; }
+      if (isTbl(l, L[i + 1])) { const hd = cells(l), rows = []; i += 2; while (i < L.length && L[i].trim() && /\|/.test(L[i])) rows.push(cells(L[i++]));
+        out.push("<table><thead><tr>" + hd.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>"); continue; }
+      if (LI.test(l)) { const ord = /^\s*\d+\./.test(l), items = []; while (i < L.length && LI.test(L[i])) items.push(L[i++].replace(LI, ""));
+        out.push((ord ? "<ol>" : "<ul>") + items.map(t => "<li>" + inline(t) + "</li>").join("") + (ord ? "</ol>" : "</ul>")); continue; }
+      if (/^>\s?/.test(l)) { const buf = []; while (i < L.length && /^>\s?/.test(L[i])) buf.push(L[i++].replace(/^>\s?/, "")); out.push("<blockquote>" + inline(buf.join(" ")) + "</blockquote>"); continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      const buf = []; while (i < L.length && L[i].trim() && !/^(```|#{1,4}\s|>\s?)/.test(L[i]) && !LI.test(L[i])) buf.push(L[i++]);
+      out.push("<p>" + inline(buf.join(" ")) + "</p>");
+    }
+    return out.join("\n").replace(/\u0001(\d+)\u0001/g, (m, n) => det[n]);
+  }
   const lang = () => (document.documentElement.lang === "en" ? "en" : "ar");
   const App = {
+    md,
     lang,
     t: k => D[lang()][k],
     lvl: l => D[lang()].lvl[l] || l,
