@@ -1,4 +1,4 @@
-/* AI ACADEMY - content.js : shared helpers for content pages (window.App) */
+/* AI ACADEMY - content.js v3 : shared helpers for content pages (window.App) */
 (function () {
   const D = {
     ar: { loading: "جارٍ التحميل...", soon: "المحتوى قادم قريباً.", err: "تعذر تحميل المحتوى. حاول لاحقاً.", nf: "لم نجد هذه الصفحة.", cfg: "Supabase غير مربوط بعد.",
@@ -30,10 +30,18 @@
     const isTbl = (l, n) => /\|/.test(l) && n != null && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(n);
     while (i < L.length) {
       const raw = L[i], l = raw.replace(/^\s+/, ""); let m;
-      if (/^```/.test(l)) { const lang = l.slice(3).trim().replace(/[^\w-]/g, ""), ind = raw.length - l.length, buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++].replace(new RegExp("^ {0," + ind + "}"), "")); i++;
-        out.push("<pre><code" + (lang ? ' class="language-' + lang + '"' : "") + ">" + esc(buf.join("\n")) + "</code></pre>"); continue; }
+      if (/^```/.test(l)) { const lang = l.slice(3).trim().replace(/[^\w-]/g, ""), ind = raw.length - l.length, codeLines = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) codeLines.push(L[i++].replace(new RegExp("^ {0," + ind + "}"), "")); i++;
+        out.push("<pre><code" + (lang ? ' class="language-' + lang + '"' : "") + ">" + esc(codeLines.join("\n")) + "</code></pre>"); continue; }
       if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); i++; continue; }
-      out.push("<p>" + inline(buf.join(" ")) + "</p>");
+      if (isTbl(l, L[i + 1] == null ? null : L[i + 1].replace(/^\s+/, ""))) { const hd = cells(l), rows = []; i += 2; while (i < L.length && L[i].trim() && /\|/.test(L[i])) rows.push(cells(L[i++]));
+        out.push("<table><thead><tr>" + hd.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>"); continue; }
+      if (LI.test(l)) { const ord = /^\s*\d+\./.test(l), items = []; while (i < L.length && LI.test(L[i])) items.push(L[i++].replace(LI, ""));
+        out.push((ord ? "<ol>" : "<ul>") + items.map(t => "<li>" + inline(t) + "</li>").join("") + (ord ? "</ol>" : "</ul>")); continue; }
+      if (/^>\s?/.test(l)) { const quoteLines = []; while (i < L.length && /^\s*>\s?/.test(L[i])) quoteLines.push(L[i++].replace(/^\s*>\s?/, "")); out.push("<blockquote>" + inline(quoteLines.join(" ")) + "</blockquote>"); continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out.push("<hr>"); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      const paraLines = []; while (i < L.length && L[i].trim() && !/^\s*(```|#{1,4}\s|>\s?)/.test(L[i]) && !LI.test(L[i])) paraLines.push(L[i++].trim());
+      out.push("<p>" + inline(paraLines.join(" ")) + "</p>");
     }
     return out.join("\n").replace(/\u0001(\d+)\u0001/g, (m, n) => det[n]);
   }
