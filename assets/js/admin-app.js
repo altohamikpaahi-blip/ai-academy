@@ -56,49 +56,6 @@
         h("button", { class: "b sm", type: "button", "data-id": r.id }, "تعديل")); })) : h("div", { class: "empty" }, "لا توجد دروس بعد."));
     const bs = $("view").querySelectorAll(".head .b");
     bs[0].onclick = () => openForm("lessons"); bs[1].onclick = () => openForm("courses");
-    $("view").querySelectorAll(".rw .b").forEach(b => (b.onclick = () => openForm("lessons", rec.data.find(x => x.id === b.dataset.id))));
-  }
-
-  /* ---------- lists ---------- */
-  async function list(key) {
-    const E = ENT[key]; A.msg("view", "loading");
-    const { data, error } = await sb.from(E.table).select(E.sel).order("sort_order");
-    if (error) return fail(error);
-    data.forEach(r => { if (E.pl) r.pl = E.pl(r); });
-    S.data[key] = data;
-    const flt = E.filt && S.filter[key];
-    const shown = data.filter(r => !flt || E.fk(r) === flt).sort((a, b) => ((a.pl || "").localeCompare(b.pl || "", "ar")) || a.sort_order - b.sort_order);
-    let opts = [];
-    if (E.filt) opts = await refs(E.filt);
-    const sel = E.filt && h("select", { class: "b", "aria-label": "تصفية" }, h("option", { value: "" }, "كل " + ENT[E.filt].label), opts.map(o => h("option", { value: o.id }, o.label)));
-    if (sel) { sel.value = S.filter[key] || ""; sel.onchange = () => { S.filter[key] = sel.value; list(key); }; }
-    const add = h("button", { class: "b pri", type: "button" }, "+ " + E.one + " جديد"); add.onclick = () => openForm(key);
-    A.mount("view", h("div", { class: "head" }, h("h1", {}, E.label, h("span", { class: "cnt" }, shown.length + " عنصر")), h("div", { class: "tools2" }, sel, add)),
-      shown.length ? h("div", { class: "rows" }, shown.map(r => rowEl(key, E, r))) : h("div", { class: "empty" }, "لا توجد عناصر هنا بعد. اضغط ‹+ " + E.one + " جديد› للبدء."));
-  }
-  function rowEl(key, E, r) {
-    const sib = S.data[key].filter(x => !E.par || x[E.par] === r[E.par]).sort((a, b) => a.sort_order - b.sort_order), i = sib.findIndex(x => x.id === r.id);
-    const mv = (d, t) => { const b = h("button", { type: "button", "aria-label": t }, d < 0 ? "▲" : "▼"); b.disabled = i + d < 0 || i + d >= sib.length; b.onclick = () => move(key, sib, i, d); return b; };
-    const tag = h("button", { type: "button", class: "tag " + (r.is_published ? "on" : "off"), title: "اضغط للتبديل" }, r.is_published ? "منشور" : "مسودة");
-    tag.onclick = async () => { const { error } = await sb.from(E.table).update({ is_published: !r.is_published }).eq("id", r.id); if (error) return fail(error); list(key); };
-    const ed = h("button", { class: "b sm", type: "button" }, "تعديل"); ed.onclick = () => openForm(key, r);
-    const del = h("button", { class: "b sm danger", type: "button" }, "حذف"); del.onclick = () => remove(key, E, r);
-    return h("div", { class: "rw" }, h("div", { class: "mv" }, mv(-1, "أعلى"), mv(1, "أسفل")),
-      h("div", { class: "tx" }, h("div", { class: "tt" }, r.title_ar), h("div", { class: "sb" }, E.sub(r))), tag, h("div", { class: "acts" }, ed, del));
-  }
-  async function move(key, sib, i, d) {
-    const E = ENT[key], a = sib.slice(); [a[i], a[i + d]] = [a[i + d], a[i]];
-    const res = await Promise.all(a.map((x, n) => x.sort_order !== n + 1 ? sb.from(E.table).update({ sort_order: n + 1 }).eq("id", x.id) : null).filter(Boolean));
-    const bad = res.find(r => r.error); if (bad) return fail(bad.error); list(key);
-  }
-  async function remove(key, E, r) {
-    const warn = key === "lessons" ? "" : "\nسيُحذف معه كل ما بداخله.";
-    if (!confirm("حذف ‹" + r.title_ar + "› نهائياً؟" + warn)) return;
-    const { data, error } = await sb.from(E.table).delete().eq("id", r.id).select("id"); if (error) return fail(error);
-    if (!data || !data.length) return toast("الحذف للمسؤول فقط.", "err");
-    toast("تم الحذف.", "ok"); list(key);
-  }
-  async function refs(name) {
     const q = { paths: ["learning_paths", "id,title_ar"], courses: ["courses", "id,title_ar"], modules: ["course_modules", "id,title_ar,courses(title_ar)"] }[name];
     const { data, error } = await sb.from(q[0]).select(q[1]).order("title_ar"); if (error) throw error;
     return data.map(r => ({ id: r.id, label: (r.courses ? r.courses.title_ar + " — " : "") + r.title_ar }));
@@ -131,24 +88,6 @@
     const E = ENT[key], isNew = !row, dlg = $("dlg"); row = row || { level: "beginner", sort_order: 0, duration_hours: 1, duration_min: 15, is_published: false };
     const need = [...new Set(E.fields.filter(f => f.t === "ref").map(f => f.ref))], lk = {};
     try { for (const n of need) lk[n] = await refs(n); } catch (e) { return fail(e); }
-    if (isNew && S.filter[key] && E.par) { const pre = S.filter[key]; if (key === "modules") row[E.par] = pre; if (key === "courses") row[E.par] = pre; }
-    const inputs = {}; let ed = null; const body = h("div", { class: "grid2" });
-    E.fields.forEach(f => {
-      let el, wide = f.t === "area" || f.t === "md" || f.t === "slug" && false;
-      if (f.t === "md") { ed = editor(row, isNew); body.append(h("div", { class: "f wide" }, h("label", {}, f.l), ed.el)); return; }
-      if (f.t === "area") { el = h("textarea", { rows: "3" }); el.value = row[f.k] || ""; }
-      else if (f.t === "level") { el = h("select", {}, Object.entries(LV).map(([v, l]) => h("option", { value: v }, l))); el.value = row[f.k] || "beginner"; }
-      else if (f.t === "ref") { const list2 = (lk[f.ref] || []).filter(o => !(key === "paths" && row.id === o.id)); el = h("select", {}, !f.req && h("option", { value: "" }, "— بدون —"), list2.map(o => h("option", { value: o.id }, o.label))); el.value = row[f.k] || (f.req ? (list2[0] || {}).id : "") || ""; }
-      else if (f.t === "check") { el = h("input", { type: "checkbox" }); el.checked = !!row[f.k]; body.append(h("div", { class: "f" }, h("label", { class: "chk" }, el, f.l))); inputs[f.k] = el; return; }
-      else { el = h("input", { type: f.t === "num" ? "number" : f.t === "url" ? "url" : "text" }); if (f.t === "num") el.step = "any"; el.value = row[f.k] ?? ""; if (f.t === "slug" || f.t === "url") { el.className = "ltr"; if (f.t === "slug") el.placeholder = "يُولَّد تلقائياً من العنوان الإنجليزي"; } }
-      inputs[f.k] = el; body.append(h("div", { class: "f" + (wide || f.t === "area" ? " wide" : "") }, h("label", {}, f.l, f.req && h("i", {}, " *")), el));
-    });
-    const save = h("button", { class: "b pri", type: "button" }, "حفظ"), cancel = h("button", { class: "b", type: "button" }, "إلغاء");
-    cancel.onclick = () => dlg.close();
-    save.onclick = async () => {
-      const p = {};
-      for (const f of E.fields) { if (f.t === "md") { Object.assign(p, ed.get()); continue; } const el = inputs[f.k]; let v = f.t === "check" ? el.checked : el.value.trim();
-        if (f.t === "num") v = Number(v || 0); else if (f.t === "ref" || f.t === "url") v = v || null;
         if (f.req && !v) return toast("أكمل الحقول المطلوبة (*).", "err"); p[f.k] = v; }
       if ("slug" in p) { p.slug = p.slug || slugify(p.title_en); if (!/^[a-z0-9-]+$/.test(p.slug)) return toast("الرابط يقبل حروفاً إنجليزية صغيرة وأرقاماً وشرطة فقط.", "err"); }
       if (p.video_url && !/^https?:\/\//i.test(p.video_url)) return toast("رابط الفيديو يجب أن يبدأ بـ https://", "err");
