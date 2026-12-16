@@ -24,7 +24,7 @@
       kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
       return e;
     },
-    mount(id, ...nodes) { const el = document.getElementById(id); el.replaceChildren(...nodes.flat()); },
+    mount(id, ...nodes) { const el = document.getElementById(id); el.replaceChildren(...nodes.flat().filter(n => n != null && n !== false)); },
     msg(id, key) { App.mount(id, App.h("p", { class: "sub" }, App.t(key))); },
     onLang(fn) { fn(); new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); },
     youtube(url) {
