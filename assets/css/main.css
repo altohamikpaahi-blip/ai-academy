@@ -33,9 +33,6 @@ nav a:hover{color:var(--text)}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
 .hero p{color:var(--mute);margin:18px 0 28px;max-width:52ch}
 .route{list-style:none;padding:0;position:relative;display:grid;gap:14px}
-.route::before{content:"";position:absolute;inset-block:18px;inset-inline-start:17px;width:2px;background:var(--grad);opacity:.6}
-.route li{position:relative;display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
-.route li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 5px rgba(124,92,255,.2);flex:none}
 .route small{color:var(--mute);margin-inline-start:auto}
 .route li:last-child{border-color:var(--violet)}
 .route li:last-child::before{background:#fff}
@@ -64,3 +61,9 @@ nav.open{display:flex}
 #menu{display:inline-block}
 section{padding:52px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* hero blurb */
+.blurb{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 26px 22px}
+.blurb::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--grad)}
+.blurb h3{font-size:1.2rem;margin-bottom:8px}
+.hero .blurb p{margin:0;max-width:none}
