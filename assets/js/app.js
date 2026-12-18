@@ -2,7 +2,7 @@
 (function () {
   const T = {
     ar: {
-      "nav.paths": "المسارات", "nav.how": "طريقة التعلم", "nav.faq": "الأسئلة", "nav.login": "دخول",
+      "nav.paths": "المسارات", "nav.play": "مختبر البرمجة", "nav.tools": "أدوات الذكاء", "nav.how": "طريقة التعلم", "nav.faq": "الأسئلة", "nav.login": "دخول",
       "hero.title": "من الصفر إلى مهندس ذكاء اصطناعي",
       "hero.text": "تبدأ بأساسيات الذكاء الاصطناعي وPython، وتنتهي ببناء وكلاء أذكياء ومنتجات حقيقية، بدروس مكتوبة وتطبيقات ومشاريع واختبارات.",
       "blurb.title": "لا تحتاج خبرة سابقة", "blurb.text": "نبدأ بسؤال بسيط: ما هو الذكاء الاصطناعي؟ ونمشي معك خطوة بخطوة حتى تبني وكيلاً ذكياً خاصاً بك.", "hero.start": "ابدأ التعلم", "hero.explore": "استكشف المسارات",
@@ -21,7 +21,7 @@
       "foot": "AI ACADEMY. من الصفر إلى مهندس ذكاء اصطناعي."
     },
     en: {
-      "nav.paths": "Paths", "nav.how": "How it works", "nav.faq": "FAQ", "nav.login": "Log in",
+      "nav.paths": "Paths", "nav.play": "Code Lab", "nav.tools": "AI Tools", "nav.how": "How it works", "nav.faq": "FAQ", "nav.login": "Log in",
       "hero.title": "From zero to AI engineer",
       "hero.text": "Start with AI basics and Python, finish by building real agents and products, with written lessons, hands-on practice, projects and quizzes.",
       "blurb.title": "No prior experience needed", "blurb.text": "We start with a simple question: what is AI? Then walk with you step by step until you build your own intelligent agent.", "hero.start": "Start learning", "hero.explore": "Explore paths",
