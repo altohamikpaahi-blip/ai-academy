@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>فحص الموقع | AI ACADEMY</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#07080f;color:#eef0ff;margin:0;padding:18px;line-height:1.6}
+h1{font-size:1.25rem;margin:0 0 6px}p{color:#9aa0c0;margin:0 0 14px;font-size:.9rem}
+.r{border:1px solid #2a2f4a;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:.9rem;overflow-wrap:anywhere}
+.ok{border-color:#1f7a4d}.bad{border-color:#b3261e;background:#2a1215}
+small{display:block;color:#9aa0c0;direction:ltr;text-align:start}
+#sum{font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>فحص ملفات الموقع</h1>
+<p>صفحة مؤقتة لاكتشاف الملف الناقص أو الخاطئ. صوّر النتيجة وابعتها، ويمكن حذفها بعد الانتهاء.</p>
+<div id="sum">جارٍ الفحص...</div>
+<div id="out"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config/config.js"></script>
+<script>
+(function () {
+  var FILES = [
+    ["/index.html", "From Zero to AI Engineer", "html"], ["/login.html", 'data-page="login"', "html"], ["/register.html", 'data-page="register"', "html"],
+    ["/learning-paths.html", 'data-page="paths"', "html"], ["/course-details.html", 'data-page="course"', "html"], ["/lesson.html", 'id="lesson"', "html"], ["/admin.html", "لوحة الإدارة", "html"],
+    ["/assets/css/main.css", "main.css", "css"], ["/assets/css/auth.css", "auth.css", "css"], ["/assets/css/lesson.css", "content pages", "css"], ["/assets/css/admin.css", "admin.css", "css"],
+    ["/assets/js/app.js", "app.js : theme + language", "js"], ["/assets/js/supabase-client.js", "supabase-client.js", "js"], ["/assets/js/toast.js", "toast.js", "js"],
+    ["/assets/js/guard.js", "guard.js", "js"], ["/assets/js/auth.js", "auth.js", "js"], ["/assets/js/content.js", "content.js v3", "js"],
+    ["/assets/js/courses.js", "courses.js v3", "js"], ["/assets/js/lesson-page.js", "lesson-page.js", "js"], ["/assets/js/admin-app.js", "admin-app.js v2", "js"],
+    ["/playground.html", 'id="langs"', "html"], ["/tools.html", 'id="list"', "html"], ["/assets/css/labs.css", "labs.css", "css"],
+    ["/assets/js/code-lab.js", "code-lab.js v3", "js"], ["/assets/js/tools-page.js", "tools-page.js v2", "js"],
+    ["/config/config.js", "APP_CONFIG", "cfg"]
+  ];
+  var out = document.getElementById("out"), bad = 0;
+  function row(ok, title, sub) {
+    if (!ok) bad++;
+    var d = document.createElement("div"); d.className = "r " + (ok ? "ok" : "bad"); d.textContent = (ok ? "✅ " : "❌ ") + title;
+    if (sub) { var s = document.createElement("small"); s.textContent = sub; d.appendChild(s); }
+    out.appendChild(d);
+  }
+  async function run() {
+    for (var i = 0; i < FILES.length; i++) {
+      var u = FILES[i][0], mark = FILES[i][1], kind = FILES[i][2];
+      try {
+        var r = await fetch(u + "?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) { row(false, u, "HTTP " + r.status + " (الملف غير موجود في هذا المكان)"); continue; }
+        var t = await r.text(), tt = t.trim(), notes = [], ok = true;
+        if (t.indexOf(mark) < 0) { ok = false; notes.push("المحتوى غير متوقع (ليس الملف الصحيح أو نسخة قديمة)"); }
+        if (kind === "html" && !/^<!doctype html>/i.test(tt)) { ok = false; notes.push("أول سطر في الملف تالف"); }
+        if (kind === "js" && !/\}\)\(\);$/.test(tt)) { ok = false; notes.push("الملف مقطوع في آخره"); }
+        row(ok, u, t.split("\n").length + " سطر" + (notes.length ? " · " + notes.join(" · ") : ""));
+      } catch (e) { row(false, u, e.message); }
+    }
+    var c = window.APP_CONFIG;
+    row(!!(c && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(c.SUPABASE_URL || "") && c.SUPABASE_ANON_KEY), "إعداد config.js", "الرابط يجب أن يكون https://xxxx.supabase.co بدون أي زيادة، والمفتاح موجود");
+    if (!window.supabase) { row(false, "مكتبة Supabase", "لم تُحمَّل من الإنترنت"); return done(); }
+    if (!c || !c.SUPABASE_URL) return done();
+    var sb = window.supabase.createClient(c.SUPABASE_URL, c.SUPABASE_ANON_KEY);
+    var g = await sb.auth.getSession();
+    row(!g.error, "الاتصال بـ Supabase", g.error ? g.error.message : (g.data.session ? "مسجّل دخول: " + g.data.session.user.email : "غير مسجّل دخول"));
+    var lp = await sb.from("learning_paths").select("id", { count: "exact", head: true });
+    row(!lp.error, "قراءة المسارات من قاعدة البيانات", lp.error ? lp.error.message : lp.count + " مسار");
+    var co = await sb.from("courses").select("id", { count: "exact", head: true });
+    row(!co.error && co.count > 0, "الكورسات الظاهرة", co.error ? co.error.message : co.count + " كورس (لو صفر: المحتوى محذوف أو غير منشور)");
+    var le = await sb.from("lessons").select("id", { count: "exact", head: true });
+    row(!le.error && le.count > 0, "الدروس الظاهرة", le.error ? le.error.message : le.count + " درس (لو صفر: المحتوى محذوف أو غير منشور)");
+    if (g.data && g.data.session) {
+      var p = await sb.from("profiles").select("role,is_active").eq("id", g.data.session.user.id).single();
+      var good = !p.error && p.data && ["instructor", "admin", "super_admin"].indexOf(p.data.role) >= 0 && p.data.is_active;
+      row(!!good, "صلاحية حسابك للوحة الإدارة", p.error ? p.error.message : "role = " + p.data.role + " · active = " + p.data.is_active);
+    }
+    done();
+  }
+  function done() { var s = document.getElementById("sum"); s.textContent = bad ? "❌ المشاكل: " + bad + " (الصفوف الحمراء)" : "✅ كل شيء سليم"; }
+  run().catch(function (e) { row(false, "خطأ غير متوقع", e.message); done(); });
+})();
+</script>
+</body>
+</html>
