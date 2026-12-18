@@ -1,0 +1,267 @@
+{
+ "reviewed": "2026-06",
+ "categories": {
+  "chatbots": [
+   "روبوتات المحادثة",
+   "AI Chatbots"
+  ],
+  "coding": [
+   "أدوات البرمجة",
+   "Coding Tools"
+  ],
+  "image": [
+   "توليد الصور",
+   "Image Generation"
+  ],
+  "automation": [
+   "الأتمتة",
+   "Automation"
+  ],
+  "research": [
+   "البحث",
+   "Research"
+  ],
+  "frameworks": [
+   "أطر التطوير",
+   "Frameworks"
+  ],
+  "models": [
+   "النماذج",
+   "Models"
+  ]
+ },
+  {
+   "slug": "chatgpt",
+   "category": "chatbots",
+   "name": "ChatGPT",
+   "url": "https://chatgpt.com",
+   "summary_ar": "مساعد محادثة من OpenAI يجيب عن الأسئلة ويكتب ويحلل ويساعد في البرمجة.",
+   "summary_en": "A chat assistant from OpenAI that answers questions, writes, analyzes and helps with coding.",
+   "uses_ar": [
+    "الكتابة والتلخيص والترجمة",
+    "شرح المفاهيم وتبسيطها",
+    "مساعدة في البرمجة وتحليل الملفات"
+   ],
+   "strengths_ar": [
+    "سهل الاستخدام وواسع الانتشار",
+    "يتعامل مع نصوص وملفات حسب الخطة",
+    "إضافات وأدوات متعددة"
+   ],
+   "limits_ar": [
+    "قد يخطئ بثقة (هلوسة)",
+    "بعض المزايا تختلف حسب الخطة والمنطقة",
+    "راجع سياسة الخصوصية قبل إدخال بيانات حساسة"
+   ],
+   "example_ar": "الصق نصاً طويلاً واكتب: لخّصه في خمس نقاط ثم اقترح ثلاثة أسئلة لاختبار فهمي.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "claude",
+   "category": "chatbots",
+   "name": "Claude",
+   "url": "https://claude.ai",
+   "summary_ar": "مساعد ذكاء اصطناعي من Anthropic للمحادثة والكتابة والتحليل والبرمجة.",
+   "name": "Google Gemini",
+   "url": "https://gemini.google.com",
+   "summary_ar": "مساعد ذكاء اصطناعي من Google للمحادثة والبحث والعمل مع خدماتها.",
+   "summary_en": "Google's AI assistant for conversation, search and working with Google services.",
+   "uses_ar": [
+    "الإجابة عن الأسئلة وتلخيص المحتوى",
+    "العمل مع صور ونصوص حسب الإصدار",
+    "المساعدة داخل خدمات Google"
+   ],
+   "strengths_ar": [
+    "تكامل مع منظومة Google",
+    "متاح عبر تطبيق وواجهة برمجية",
+    "يتعامل مع أنواع محتوى متعددة"
+   ],
+   "limits_ar": [
+    "قد يخطئ ويحتاج مراجعة",
+    "توفر المزايا يختلف حسب الحساب والمنطقة",
+    "راجع إعدادات الخصوصية"
+   ],
+   "example_ar": "اطلب: قارن بين طريقتين لتنظيم وقت المذاكرة في جدول، ثم لخّص الأنسب لطالب جامعي.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "github-copilot",
+   "category": "coding",
+   "name": "GitHub Copilot",
+   "url": "https://github.com/features/copilot",
+   "summary_ar": "مساعد برمجة من GitHub يقترح الكود داخل المحرر ويجيب عن أسئلة تخص مشروعك.",
+   "summary_en": "A GitHub coding assistant that suggests code in your editor and answers questions about your project.",
+   "uses_ar": [
+    "إكمال الكود أثناء الكتابة",
+   ],
+   "limits_ar": [
+    "قد يقترح كوداً به أخطاء أو ثغرات فيجب مراجعته",
+    "الخطط والمزايا تتغير",
+    "لا تضع أسراراً أو مفاتيح داخل الكود"
+   ],
+   "example_ar": "اكتب تعليقاً: # دالة تقرأ ملف CSV وتحسب متوسط عمود، وانظر ما يقترحه ثم راجعه سطراً سطراً.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "cursor",
+   "category": "coding",
+   "name": "Cursor",
+   "url": "https://cursor.com",
+   "summary_ar": "محرر كود مبني حول الذكاء الاصطناعي، يتيح التعديل والشرح عبر المحادثة داخل المشروع.",
+   "summary_en": "A code editor built around AI, letting you edit and explain code through chat inside your project.",
+   "uses_ar": [
+    "تعديل الكود بأوامر نصية",
+    "فهم مشروع كبير بسرعة",
+    "إصلاح الأخطاء واقتراح التحسينات"
+   ],
+   "strengths_ar": [
+    "واجهة مألوفة لمستخدمي VS Code",
+    "يعمل على مستوى المشروع كاملاً",
+    "مناسب للنمذجة السريعة"
+   ],
+   "limits_ar": [
+    "يحتاج مراجعة كل تعديل قبل اعتماده",
+    "التسعير والحدود تتغير",
+    "قد يعتمد المبتدئ عليه دون أن يفهم الكود"
+   ],
+   "example_ar": "افتح مشروعاً صغيراً واطلب: اشرح بنية الملفات ثم أضف زر حفظ يخزّن البيانات في localStorage.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "midjourney",
+   "category": "image",
+   "name": "Midjourney",
+   "url": "https://midjourney.com",
+   "summary_ar": "أداة لتوليد صور فنية من وصف نصي.",
+   "summary_en": "A tool that generates artistic images from text descriptions.",
+   "uses_ar": [
+    "تصميم أفكار بصرية وشعارات أولية",
+    "إنشاء صور للعروض والمدونات",
+    "استكشاف أنماط فنية"
+   ],
+   "strengths_ar": [
+    "جودة فنية عالية",
+    "أنماط بصرية متنوعة",
+    "مجتمع نشط يشارك الأوامر"
+   ],
+   "limits_ar": [
+    "الوصول والتسعير يتغيران",
+    "راجع شروط حقوق الاستخدام قبل النشر التجاري",
+    "النص داخل الصور قد لا يكون دقيقاً"
+   ],
+   "example_ar": "اكتب وصفاً مفصلاً: مدرّس روبوت يشرح درساً في فصل مستقبلي، إضاءة دافئة، أسلوب رسوم توضيحية.",
+   ],
+   "strengths_ar": [
+    "واجهة بصرية بالعقد",
+    "متاح سحابياً أو للاستضافة الذاتية",
+    "مرونة عالية في الربط"
+   ],
+   "limits_ar": [
+    "يحتاج فهماً لواجهات API",
+    "الاستضافة الذاتية تتطلب صيانة وأماناً",
+    "راجع شروط الترخيص قبل الاستخدام التجاري"
+   ],
+   "example_ar": "ابنِ سير عمل: عند وصول بريد جديد يلخّصه نموذج لغوي ثم يرسل الملخص لك في رسالة.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "perplexity",
+   "category": "research",
+   "name": "Perplexity",
+   "url": "https://perplexity.ai",
+   "summary_ar": "محرك بحث بمحادثة يعطي إجابات مرفقة بمصادر يمكنك فتحها.",
+   "summary_en": "A conversational search engine that gives answers with sources you can open.",
+   "uses_ar": [
+    "بحث سريع حول موضوع جديد",
+    "جمع مصادر أولية لمقال",
+    "مقارنة معلومات من عدة مواقع"
+   ],
+   "strengths_ar": [
+    "يعرض المصادر مع الإجابة",
+    "مناسب للأسئلة المعاصرة",
+    "واجهة بسيطة"
+   ],
+   "limits_ar": [
+    "قد يلخّص المصدر بشكل غير دقيق",
+    "جودة المصادر متفاوتة",
+    "افتح المصدر وتحقق بنفسك"
+   ],
+   "example_ar": "اسأل عن موضوع حديث ثم افتح مصدرين من المصادر وتأكد أن الملخص يطابق ما كُتب فيهما.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "langchain",
+   "category": "frameworks",
+   "name": "LangChain",
+   "url": "https://langchain.com",
+   "summary_ar": "إطار برمجي لبناء تطبيقات النماذج اللغوية: سلاسل وأدوات وذاكرة ووكلاء.",
+   "summary_en": "A framework for building LLM applications: chains, tools, memory and agents.",
+   "uses_ar": [
+    "بناء تطبيقات محادثة بسياق",
+    "ربط النموذج بأدوات ومصادر بيانات",
+    "بناء وكلاء وسير عمل"
+   ],
+   "strengths_ar": [
+    "مكونات جاهزة كثيرة",
+    "دعم لمزودين متعددين",
+    "مجتمع كبير وأمثلة"
+   ],
+   "limits_ar": [
+    "يتغير بسرعة فقد تتقادم الأمثلة",
+    "قد يزيد التعقيد في التطبيقات البسيطة",
+    "راجع التوثيق الحديث دائماً"
+   ],
+   "example_ar": "ابنِ مساعداً يجيب من مستنداتك: حمّل ملف PDF، قسّمه، خزّنه كمتجهات، واسأله عن محتواه.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "hugging-face",
+   "category": "models",
+   "name": "Hugging Face",
+   "url": "https://huggingface.co",
+   "summary_ar": "منصة تستضيف نماذج ومجموعات بيانات ومكتبات مفتوحة، وتُعد مركزاً لمجتمع تعلّم الآلة.",
+   "summary_en": "A platform hosting open models, datasets and libraries, and a hub for the machine learning community.",
+   "uses_ar": [
+    "تنزيل نماذج جاهزة وتجربتها",
+    "الوصول إلى مجموعات بيانات",
+    "مشاركة نماذجك ومشاريعك"
+   ],
+   "strengths_ar": [
+    "آلاف النماذج المفتوحة",
+    "مكتبات مثل Transformers",
+    "بطاقات توضح تفاصيل كل نموذج"
+   ],
+   "limits_ar": [
+    "جودة النماذج متفاوتة",
+    "راجع ترخيص كل نموذج",
+    "بعض النماذج تحتاج عتاداً قوياً"
+   ],
+   "example_ar": "ابحث عن نموذج لتصنيف المشاعر، اقرأ بطاقته، ثم جرّبه على جمل من اختيارك.",
+   "reviewed": "2026-06"
+  },
+  {
+   "slug": "ollama",
+   "category": "models",
+   "name": "Ollama",
+   "url": "https://ollama.com",
+   "summary_ar": "أداة لتشغيل نماذج لغوية مفتوحة على جهازك بأوامر بسيطة.",
+   "summary_en": "A tool for running open language models on your own machine with simple commands.",
+   "uses_ar": [
+    "تشغيل نماذج محلياً دون إرسال بياناتك",
+    "تجربة نماذج مفتوحة مختلفة",
+    "بناء تطبيقات تعتمد على نموذج محلي"
+   ],
+   "strengths_ar": [
+    "خصوصية أعلى لأن البيانات تبقى عندك",
+    "سهولة التثبيت والتشغيل",
+    "واجهة برمجية محلية للتطبيقات"
+   ],
+   "limits_ar": [
+    "يحتاج ذاكرة ومعالجاً مناسبين",
+    "النماذج المحلية الصغيرة أضعف غالباً من الكبيرة السحابية",
+    "راجع ترخيص كل نموذج"
+   ],
+   "example_ar": "ثبّت الأداة، نزّل نموذجاً صغيراً، واسأله عن مفهوم من درس Python لترى سرعته وجودته على جهازك.",
+   "reviewed": "2026-06"
+  }
+ ]
+}
