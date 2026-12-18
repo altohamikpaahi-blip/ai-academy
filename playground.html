@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر البرمجة | AI ACADEMY</title>
+<meta name="description" content="مختبر برمجة داخل المتصفح: شغّل Python وJavaScript وHTML بلا تثبيت.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="/assets/css/labs.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;var l=localStorage.getItem("lang");if(l){document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr"}}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="/">AI <b>ACADEMY</b></a>
+<nav><a href="/learning-paths" data-i18n="nav.paths"></a><a href="/tools" data-i18n="nav.tools"></a><a href="/login" data-i18n="nav.login"></a><a href="/playground" data-i18n="nav.play" class="navbtn" style="background:var(--grad);color:#fff;padding:7px 16px;border-radius:10px;font-weight:600;align-self:flex-start"></a></nav>
+<div class="tools"><button class="ic" id="lang" aria-label="Language">EN</button><button class="ic" id="theme" aria-label="Theme">☀</button><button class="ic" id="menu" aria-label="Menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main class="wrap pg">
+<h1 data-t="title"></h1>
+<p class="sub" data-t="sub"></p>
+<div class="bar2">
+  <div class="seg" id="langs"><button type="button" data-l="python" class="on">Python</button><button type="button" data-l="javascript">JavaScript</button><button type="button" data-l="html">HTML</button></div>
+  <select id="ex" class="b" aria-label="examples"></select>
+  <span class="sp"></span>
+  <button id="run" class="b pri" type="button" data-t="run"></button>
+  <button id="stop" class="b" type="button" data-t="stop" disabled></button>
+  <button id="reset" class="b" type="button" data-t="reset"></button>
+  <button id="copy" class="b" type="button" data-t="copy"></button>
+</div>
+<div class="cols">
+  <div>
+    <textarea id="code" class="code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="code"></textarea>
+    <div id="stdinBox"><label for="stdin" data-t="stdin"></label><textarea id="stdin" class="code small" rows="2" wrap="off" spellcheck="false"></textarea></div>
+  </div>
+  <div>
+    <div class="outh"><b data-t="output"></b><span id="st"></span></div>
+    <pre id="out" class="out"></pre>
+    <iframe id="preview" class="prev2" sandbox="allow-scripts" title="preview" hidden></iframe>
+  </div>
+</div>
+<div class="card chal">
+  <h2 data-t="challenges"></h2>
+  <select id="chs" class="b" aria-label="challenges"></select>
+  <p id="chd" class="sub"></p>
+  <div class="tools2"><button id="chload" class="b" type="button" data-t="chload"></button><button id="chcheck" class="b pri" type="button" data-t="chcheck"></button></div>
+</div>
+</main>
+<script src="/assets/js/code-lab.js"></script>
+<script src="/assets/js/app.js"></script>
+</body></html>
