@@ -1,4 +1,15 @@
+/* AI ACADEMY - lesson-page.js : lesson page (/lesson?l=slug) */
+(function () {
+  const A = window.App, h = A && A.h;
+  const ord = (a, b) => a.sort_order - b.sort_order;
+  // Built-in safe Markdown renderer from content.js (escapes everything, supports <details>)
+  function markdown(src) {
+    const d = h("div", { class: "prose" });
+    d.innerHTML = A.md(src || "");
+    return d;
   }
+  function show(msg) { const m = document.getElementById("lesson"); if (m) m.textContent = "Error: " + msg; }
+  window.addEventListener("error", e => show(e.message));
   async function load() {
     A.msg("lesson", "loading");
     if (!window.sb) return A.msg("lesson", "cfg");
@@ -30,5 +41,8 @@
         h("div", { class: "pn" }, nav(prev, "prev", ""), nav(next, "next", "main")));
     });
   }
-  document.addEventListener("DOMContentLoaded", load);
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.App) return show("content.js did not load");
+    load().catch(e => { console.error(e); show((e && e.message) || e); });
+  });
 })();
