@@ -1,4 +1,4 @@
-/* AI ACADEMY - admin-app.js v2.1 : content management (paths, courses, modules, lessons) */
+/* AI ACADEMY - admin-app.js v2.3 : content management (paths, courses, modules, lessons) */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const LV = { beginner: "مبتدئ", intermediate: "متوسط", advanced: "متقدم", expert: "خبير" };
@@ -35,11 +35,11 @@
 
   /* ---------- shell ---------- */
   function tabs() {
-    const items = [["overview", "نظرة عامة", "📊"]].concat(Object.keys(ENT).map(k => [k, ENT[k].label, ENT[k].icon]), [["import", "استيراد محتوى", "📥"]]);
+    const items = [["overview", "نظرة عامة", "📊"]].concat(Object.keys(ENT).map(k => [k, ENT[k].label, ENT[k].icon]), isAdmin() ? [["users", "المستخدمون", "👥"]] : [], [["import", "استيراد محتوى", "📥"]]);
     A.mount("tabs", items.map(([k, l, i]) => h("button", { type: "button", class: S.tab === k ? "on" : "" , "data-k": k }, i + " " + l)));
     $("tabs").querySelectorAll("button").forEach(b => (b.onclick = () => go(b.dataset.k)));
   }
-  function go(k) { S.tab = k; tabs(); if (k === "overview") overview(); else if (k === "import") importView(); else list(k); }
+  function go(k) { S.tab = k; tabs(); if (k === "overview") overview(); else if (k === "import") importView(); else if (k === "users") usersView(); else list(k); }
 
   /* ---------- overview ---------- */
   async function overview() {
@@ -211,6 +211,80 @@
       h("div", { class: "card" }, h("p", { class: "sub" }, "اختر ملف JSON يحتوي كورسات ووحدات ودروساً لمسار موجود. يمكن إعادة استيراد نفس الملف بأمان، لكن الدروس التي لها نفس الرابط (slug) سيُستبدل محتواها."),
         h("p", {}, file), h("div", { class: "tools2" }, go2)),
       h("h2", { class: "sec" }, "النتيجة"), log);
+  }
+
+
+  /* ---------- users (needs the admin-users Edge Function) ---------- */
+  const FN_USERS = "dynamic-api"; // slug of the deployed Edge Function (see supabase/functions/admin-users/index.ts)
+  const UROLE = { student: "طالب", instructor: "مدرّس", admin: "مسؤول", super_admin: "مسؤول أعلى" };
+  async function callUsers(body) {
+    const r = await sb.functions.invoke(FN_USERS, { body: body });
+    if (r.error) {
+      let m = r.error.message;
+      try { const j = await r.error.context.json(); if (j && j.error) m = j.error; } catch (e) { /* ignore */ }
+      throw new Error(m);
+    }
+    return r.data;
+  }
+  async function usersView() {
+    A.msg("view", "loading");
+    let users;
+    try { users = (await callUsers({ action: "list" })).users; }
+    catch (e) {
+      return A.mount("view", h("div", { class: "head" }, h("h1", {}, "المستخدمون")),
+        h("div", { class: "empty" }, "تعذر تحميل المستخدمين: " + e.message + " — تأكد أن الدالة «" + FN_USERS + "» منشورة في Supabase."));
+    }
+    const isSuper = S.me.role === "super_admin";
+    const q = h("input", { type: "search", class: "b", placeholder: "ابحث بالاسم أو البريد", "aria-label": "بحث" });
+    const list = h("div", { class: "rows" }), cnt = h("span", { class: "cnt" });
+    const act = async (fn, okMsg) => { try { await fn(); if (okMsg) toast(okMsg, "ok"); } catch (e) { fail(e); } usersView(); };
+    function row(u) {
+      const self = u.id === S.me.id, high = ["admin", "super_admin"].includes(u.role), can = !self && (isSuper || !high);
+      const roles = isSuper ? Object.keys(UROLE) : ["student", "instructor"];
+      if (!roles.includes(u.role)) roles.push(u.role);
+      const sel = h("select", { class: "b", "aria-label": "الدور" }, roles.map(r => h("option", { value: r }, UROLE[r])));
+      sel.value = u.role; sel.disabled = !can;
+      sel.onchange = () => act(() => callUsers({ action: "update", id: u.id, role: sel.value }), "تم تغيير الدور.");
+      const tag = h("button", { type: "button", class: "tag " + (u.is_active ? "on" : "off") }, u.is_active ? "نشط" : "معطّل");
+      tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update", id: u.id, is_active: !u.is_active }));
+      const pw = h("button", { type: "button", class: "b sm" }, "كلمة مرور");
+      pw.disabled = !can;
+      pw.onclick = () => { const v = prompt("كلمة المرور الجديدة لـ " + u.email + " (8 أحرف على الأقل):"); if (v) act(() => callUsers({ action: "set_password", id: u.id, password: v }), "تم تغيير كلمة المرور."); };
+      const del = h("button", { type: "button", class: "b sm danger" }, "حذف");
+      del.disabled = !can;
+      del.onclick = () => { if (confirm("حذف الحساب " + u.email + " نهائياً مع بياناته؟")) act(() => callUsers({ action: "delete", id: u.id }), "تم حذف الحساب."); };
+      return h("div", { class: "rw" }, h("div", { class: "tx" }, h("div", { class: "tt" }, (u.full_name || "—") + (self ? " (أنت)" : "")),
+        h("div", { class: "sb", style: "direction:ltr;text-align:start" }, u.email + (u.confirmed ? "" : " · غير مفعّل"))), sel, tag, h("div", { class: "acts" }, pw, del));
+    }
+    function draw() {
+      const k = q.value.trim().toLowerCase();
+      const shown = users.filter(u => !k || (u.email + " " + (u.full_name || "")).toLowerCase().includes(k));
+      cnt.textContent = shown.length + " حساب";
+      list.replaceChildren(...(shown.length ? shown.map(row) : [h("div", { class: "empty" }, "لا توجد نتائج.")]));
+    }
+    q.oninput = draw;
+    const add = h("button", { class: "b pri", type: "button" }, "+ مستخدم جديد");
+    add.onclick = () => addUser(isSuper);
+    A.mount("view", h("div", { class: "head" }, h("h1", {}, "المستخدمون", cnt), h("div", { class: "tools2" }, q, add)), list);
+    draw();
+  }
+  function addUser(isSuper) {
+    const dlg = $("dlg"), f = {};
+    const field = (k, label, type, extra) => { f[k] = h("input", Object.assign({ type: type, autocomplete: "off" }, extra || {})); return h("div", { class: "f" }, h("label", {}, label), f[k]); };
+    f.role = h("select", {}, (isSuper ? ["student", "instructor", "admin", "super_admin"] : ["student", "instructor"]).map(r => h("option", { value: r }, UROLE[r])));
+    const body = h("div", { class: "grid2" }, field("full_name", "الاسم", "text"), field("email", "البريد الإلكتروني", "email", { class: "ltr" }),
+      field("password", "كلمة المرور (8 أحرف على الأقل)", "password", { class: "ltr" }), h("div", { class: "f" }, h("label", {}, "الدور"), f.role));
+    const save = h("button", { class: "b pri", type: "button" }, "إضافة"), cancel = h("button", { class: "b", type: "button" }, "إلغاء");
+    cancel.onclick = () => dlg.close();
+    save.onclick = async () => {
+      if (!f.email.value.trim() || f.password.value.length < 8) return toast("أدخل بريداً صحيحاً وكلمة مرور 8 أحرف على الأقل.", "err");
+      save.disabled = true;
+      try { await callUsers({ action: "create", email: f.email.value.trim(), password: f.password.value, full_name: f.full_name.value.trim(), role: f.role.value }); toast("تمت إضافة المستخدم.", "ok"); dlg.close(); usersView(); }
+      catch (e) { fail(e); }
+      save.disabled = false;
+    };
+    dlg.replaceChildren(h("div", { class: "dh" }, h("h2", {}, "مستخدم جديد")), h("div", { class: "db f" }, body), h("div", { class: "df" }, cancel, save));
+    dlg.showModal();
   }
 
   /* ---------- boot ---------- */
