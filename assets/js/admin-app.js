@@ -1,4 +1,4 @@
-/* AI ACADEMY - admin-app.js v2 : content management (paths, courses, modules, lessons) */
+/* AI ACADEMY - admin-app.js v2.1 : content management (paths, courses, modules, lessons) */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const LV = { beginner: "مبتدئ", intermediate: "متوسط", advanced: "متقدم", expert: "خبير" };
@@ -221,8 +221,21 @@
     const gate = $("gate");
     if (!window.App) { gate.textContent = "Error: content.js did not load"; return; }
     if (!window.sb) { gate.textContent = "Supabase غير مربوط. راجع config/config.js"; return; }
-    const me = await Guard.requireRole(["instructor", "admin", "super_admin"]);
-    if (!me) return;
+    // Check access here and explain the reason on screen instead of redirecting silently.
+    const stop = (msg, linkHref, linkText) => {
+      gate.hidden = false; $("app").hidden = true;
+      gate.replaceChildren(h("div", { style: "text-align:center;padding:0 20px;line-height:2" }, h("div", {}, msg),
+        h("a", { class: "b", href: linkHref, style: "margin-top:10px" }, linkText)));
+    };
+    const sess = await sb.auth.getSession();
+    if (!sess.data.session) return stop("لم تسجّل الدخول بعد.", "/login", "تسجيل الدخول");
+    const email = sess.data.session.user.email;
+    const pr = await sb.from("profiles").select("id,full_name,role,is_active").eq("id", sess.data.session.user.id).maybeSingle();
+    if (pr.error) return stop("تعذرت قراءة حسابك: " + pr.error.message, "/", "الرئيسية");
+    if (!pr.data) return stop("لا يوجد ملف شخصي للحساب " + email, "/", "الرئيسية");
+    if (!pr.data.is_active) return stop("الحساب " + email + " معطّل.", "/", "الرئيسية");
+    if (!["instructor", "admin", "super_admin"].includes(pr.data.role)) return stop("الحساب " + email + " دوره «" + pr.data.role + "» وليس مسؤولاً. سجّل الدخول بحساب المسؤول.", "/login", "تسجيل الدخول بحساب آخر");
+    const me = Object.assign({ email: email }, pr.data);
     S.me = me; gate.hidden = true; $("app").hidden = false;
     const w = $("who"); w.textContent = (me.full_name || me.email) + " · " + (ROLE[me.role] || ""); w.style.display = "inline";
     $("out").onclick = async () => { await sb.auth.signOut(); location.href = "/login"; };
