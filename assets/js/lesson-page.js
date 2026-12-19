@@ -1,74 +1,47 @@
-/* AI ACADEMY - tools-page.js v2 : simple AI tools list (data is inside this file) */
+/* AI ACADEMY - lesson-page.js : lesson page (Markdown is sanitized before display) */
 (function () {
-  const $ = id => document.getElementById(id);
-  const CATS = {"chatbots": ["روبوتات المحادثة", "AI Chatbots"], "coding": ["أدوات البرمجة", "Coding Tools"], "image": ["توليد الصور", "Image Generation"], "automation": ["الأتمتة", "Automation"], "research": ["البحث", "Research"], "frameworks": ["أطر التطوير", "Frameworks"], "models": ["النماذج", "Models"]};
-  const TOOLS = [
- {
-  "c": "chatbots",
-  "n": "ChatGPT",
-  "u": "https://chatgpt.com",
-  "a": "مساعد محادثة من OpenAI يجيب عن الأسئلة ويكتب ويحلل ويساعد في البرمجة.",
-  "e": "A chat assistant from OpenAI that answers questions, writes, analyzes and helps with coding.",
-  "k": [
-   "الكتابة والتلخيص والترجمة",
-   "شرح المفاهيم وتبسيطها",
-   "مساعدة في البرمجة وتحليل الملفات"
-  ]
- },
- {
-  "c": "chatbots",
-  "n": "Claude",
-  "u": "https://claude.ai",
-  "a": "مساعد ذكاء اصطناعي من Anthropic للمحادثة والكتابة والتحليل والبرمجة.",
-  "e": "An AI assistant from Anthropic for conversation, writing, analysis and coding.",
-  "k": [
-   "تحليل وتلخيص مستندات طويلة",
-   "الكتابة والتحرير",
-   "مساعدة في كتابة الكود ومراجعته"
-  ]
- },
- {
-  "c": "chatbots",
-  "n": "Google Gemini",
-  "u": "https://gemini.google.com",
-  "a": "مساعد ذكاء اصطناعي من Google للمحادثة والبحث والعمل مع خدماتها.",
-  "e": "Google's AI assistant for conversation, search and working with Google services.",
-  "k": [
-   "الإجابة عن الأسئلة وتلخيص المحتوى",
-   "العمل مع صور ونصوص حسب الإصدار",
-   "المساعدة داخل خدمات Google"
-  ]
- },
- {
-  "c": "coding",
-  "n": "GitHub Copilot",
-  "u": "https://github.com/features/copilot",
-  "a": "مساعد برمجة من GitHub يقترح الكود داخل المحرر ويجيب عن أسئلة تخص مشروعك.",
-  "e": "A GitHub coding assistant that suggests code in your editor and answers questions about your project.",
-  "k": [
-   "إكمال الكود أثناء الكتابة",
-   "شرح كود غير مألوف",
-   "كتابة اختبارات وتوثيق"
-  ]
- },
- {
-  "c": "coding",
-  "n": "Cursor",
-  "u": "https://cursor.com",
-  "a": "محرر كود مبني حول الذكاء الاصطناعي، يتيح التعديل والشرح عبر المحادثة داخل المشروع.",
-  "e": "A code editor built around AI, letting you edit and explain code through chat inside your project.",
-  "k": [
-   "تعديل الكود بأوامر نصية",
-   "فهم مشروع كبير بسرعة",
-   "إصلاح الأخطاء واقتراح التحسينات"
-  ]
- },
- {
-  "c": "image",
-  "n": "Midjourney",
-  "u": "https://midjourney.com",
-  "a": "أداة لتوليد صور فنية من وصف نصي.",
-  "e": "A tool that generates artistic images from text descriptions.",
-  "k": [
-   "تصميم أفكار بصرية وشعارات أولية",
-   "إنشاء صور للعروض والمدونات",
+  const A = window.App, h = A && A.h;
+  const ord = (a, b) => a.sort_order - b.sort_order;
+  function markdown(src) {
+    const box = h("div", { class: "prose" });
+    box.innerHTML = A.md(src);
+    return box;
+  }
+  async function load() {
+    A.msg("lesson", "loading");
+    if (!window.sb) return A.msg("lesson", "cfg");
+    const slug = A.param("l");
+    if (!slug) return A.msg("lesson", "nf");
+    const { data: l, error } = await sb.from("lessons")
+      .select("*,course_modules(title_ar,title_en,course_id,courses(slug,title_ar,title_en))").eq("slug", slug).maybeSingle();
+    if (error) { console.error(error); return A.msg("lesson", "err"); }
+    if (!l) return A.msg("lesson", "nf");
+    const [{ data: mods }, { data: res }] = await Promise.all([
+      sb.from("course_modules").select("sort_order,lessons(slug,title_ar,title_en,sort_order)").eq("course_id", l.course_modules.course_id),
+      sb.from("lesson_resources").select("title,url,kind,sort_order").eq("lesson_id", l.id).order("sort_order")
+    ]);
+    const flat = (mods || []).slice().sort(ord).flatMap(m => (m.lessons || []).slice().sort(ord));
+    const i = flat.findIndex(x => x.slug === l.slug), prev = flat[i - 1], next = flat[i + 1];
+    const course = l.course_modules.courses, embed = l.video_url && A.youtube(l.video_url);
+    A.onLang(() => {
+      document.title = A.pick(l, "title") + " | AI ACADEMY";
+      const nav = (x, key, cls) => x ? h("a", { class: "btn " + cls, href: "lesson?l=" + encodeURIComponent(x.slug) }, A.t(key) + ": " + A.pick(x, "title")) : null;
+      A.mount("lesson",
+        h("a", { class: "crumb", href: "course-details?c=" + encodeURIComponent(course.slug) }, "← " + A.t("back") + ": " + A.pick(course, "title")),
+        h("p", { class: "note" }, A.pick(l.course_modules, "title")),
+        h("h1", {}, A.pick(l, "title")),
+        embed && h("div", { class: "video" }, h("iframe", { src: embed, title: A.pick(l, "title"), allowfullscreen: "", loading: "lazy", referrerpolicy: "strict-origin-when-cross-origin" })),
+        l.video_url && !embed && h("a", { class: "btn", href: l.video_url, target: "_blank", rel: "noopener noreferrer" }, A.t("watch")),
+        markdown(l["content_" + A.lang()] || l.content_ar),
+        res && res.length ? h("section", { class: "card" }, h("h2", {}, A.t("res")),
+          h("ul", {}, res.map(r => /^https?:\/\//i.test(r.url) && h("li", {}, h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.title))))) : null,
+        h("div", { class: "pn" }, nav(prev, "prev", ""), nav(next, "next", "main")));
+    });
+  }
+  function show(msg) { const m = document.getElementById("lesson"); if (m) m.textContent = "Error: " + msg; }
+  window.addEventListener("error", e => show(e.message));
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.App) return show("content.js did not load (check assets/js/content.js)");
+    load().catch(e => { console.error(e); show((e && e.message) || e); });
+  });
+})();
